@@ -10,7 +10,7 @@
 
 | 技能 | 一句话 | 适用环境 |
 | --- | --- | --- |
-| [disk-guard](disk-guard/) | 审计 Windows C 盘，预览缓存清理，迁移选定的数据或缓存。 | Windows · PowerShell 5.1+ |
+| [disk-guard](disk-guard/) | 审计 Windows C 盘，预览缓存清理，迁移选定的数据或缓存。 | Windows 10/11 · Windows PowerShell 5.1 |
 
 <!-- skills-index:end -->
 

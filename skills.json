@@ -3,6 +3,6 @@
     "name": "disk-guard",
     "zh": "审计 Windows C 盘，预览缓存清理，迁移选定的数据或缓存。",
     "en": "Audit the Windows C: drive, preview cache cleanup, and relocate selected data or caches.",
-    "environment": "Windows · PowerShell 5.1+"
+    "environment": "Windows 10/11 · Windows PowerShell 5.1"
   }
 ]

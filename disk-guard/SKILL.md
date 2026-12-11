@@ -11,11 +11,11 @@ metadata:
 
 ## 先查占用
 
-在技能目录运行。`scan` 写入清理目标快照，`audit` 列出高占用路径和未分类项。
+在技能目录通过 `powershell.exe` 运行。系统、运行入口和磁盘要求见 [适用环境](README.md#适用环境)。`scan` 写入清理目标快照，`audit` 列出高占用路径和未分类项。
 
 ```powershell
-powershell.exe -NoProfile -File .\scripts\clean.ps1 scan
-powershell.exe -NoProfile -File .\scripts\audit.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\clean.ps1 scan
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\audit.ps1
 ```
 
 根据结果说明目标、预计收益和恢复方式。实际删除、修改环境变量、迁移数据和设置登录清理前，取得相应授权。

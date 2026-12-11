@@ -10,7 +10,7 @@ Agent Skills maintained by Yanqiu (晏秋). Each skill has a directory with a `S
 
 | Skill | Summary | Environment |
 | --- | --- | --- |
-| [disk-guard](disk-guard/) | Audit the Windows C: drive, preview cache cleanup, and relocate selected data or caches. | Windows · PowerShell 5.1+ |
+| [disk-guard](disk-guard/) | Audit the Windows C: drive, preview cache cleanup, and relocate selected data or caches. | Windows 10/11 · Windows PowerShell 5.1 |
 
 <!-- skills-index:end -->
 
