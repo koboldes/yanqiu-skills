@@ -1,0 +1,471 @@
+{
+  "version": "0.3.0",
+  "updated": "2026-12-01",
+  "provenance": "策略和工具目录参考 HongJuZi/hjz-c-drive-cleaner，清理目标参考 Huichao007/cguard。",
+  "defaults": {
+    "moveRoot": "{DATA_ROOT}\\moved",
+    "cacheRoot": "{DATA_ROOT}\\cache",
+    "aiRoot": "{DATA_ROOT}\\ai",
+    "journalMain": "%LOCALAPPDATA%\\disk-guard\\journal.jsonl",
+    "journalMirror": "{DATA_ROOT}\\journal.%COMPUTERNAME%.jsonl",
+    "oldTtlDays": 7
+  },
+  "hardRules": {
+    "neverTouch": [
+      "TMP/TEMP 环境变量（保持 C 盘，跨盘原子移动/沙盒 ACL 双坑）",
+      "junction 目标路径在策略上禁止套娃（入口径先查 ReparsePoint 及其祖先）",
+      "UWP/MSIX %LOCALAPPDATA%\\Packages（沙盒拦截跨卷链接）",
+      "含 SYSTEM 后台服务的程序目录",
+      "聊天数据目录（微信/QQ 一律 native，禁 junction）"
+    ],
+    "junctionTwoClasses": "缓存类：双校验通过即删源（keepOld 假）；数据类：必须 keepOld 真=留 .old，verify -Confirm 后才释放空间。数据类搬家前程序必须完全退出（含托盘/后台）。"
+  },
+  "entries": [
+    {
+      "id": "zcode-root",
+      "label": "ZCode 全家（运行时+会话数据）",
+      "source": "disk-guard",
+      "strategy": "junction",
+      "tier": "data",
+      "keepOld": true,
+      "paths": [
+        "%USERPROFILE%\\.zcode"
+      ],
+      "processes": [
+        "zcode",
+        "ZCode"
+      ],
+      "notes": "包含会话数据。完全退出 ZCode（含托盘和 CLI），再迁移并验证历史可访问。"
+    },
+    {
+      "id": "zcode-desktop",
+      "label": "ZCode 桌面端数据",
+      "source": "disk-guard",
+      "strategy": "junction",
+      "tier": "data",
+      "keepOld": true,
+      "paths": [
+        "%APPDATA%\\ZCode"
+      ],
+      "processes": [
+        "ZCode",
+        "zcode"
+      ],
+      "notes": "包含桌面端状态。和 zcode-root 在同一次退出软件后处理。"
+    },
+    {
+      "id": "gemini-data",
+      "label": "Gemini/Antigravity 数据",
+      "source": "disk-guard",
+      "strategy": "junction",
+      "tier": "data",
+      "keepOld": true,
+      "paths": [
+        "%USERPROFILE%\\.gemini"
+      ],
+      "processes": [
+        "gemini",
+        "antigravity"
+      ],
+      "notes": "包含 Gemini 或 Antigravity 的历史。使用数据类迁移。"
+    },
+    {
+      "id": "workbuddy-root",
+      "label": "WorkBuddy 中台数据",
+      "source": "disk-guard",
+      "strategy": "junction",
+      "tier": "data",
+      "keepOld": true,
+      "paths": [
+        "%USERPROFILE%\\.workbuddy"
+      ],
+      "processes": [
+        "workbuddy"
+      ],
+      "notes": "binaries 已入 clean（删后重下）；本条搬剩余 plugins 等。中台在跑时只搬不报错——move 预检会拦，跑完记得重启中台。"
+    },
+    {
+      "id": "env-claude",
+      "label": "Claude Code 配置与会话",
+      "source": "hjz:claude_code",
+      "strategy": "env",
+      "tier": "data",
+      "envVars": [
+        {
+          "name": "CLAUDE_CONFIG_DIR",
+          "value": "{DATA_ROOT}\\ai\\claude"
+        }
+      ],
+      "triggerPaths": [
+        "%USERPROFILE%\\.claude"
+      ],
+      "migratePairs": [
+        {
+          "from": "%USERPROFILE%\\.claude",
+          "toVar": "CLAUDE_CONFIG_DIR"
+        }
+      ],
+      "notes": "先迁移配置和会话目录，再设置用户环境变量。保留旧副本及原路径的 junction。"
+    },
+    {
+      "id": "env-codex",
+      "label": "Codex 配置与会话",
+      "source": "hjz:codex",
+      "strategy": "env",
+      "tier": "data",
+      "envVars": [
+        {
+          "name": "CODEX_HOME",
+          "value": "{DATA_ROOT}\\ai\\codex"
+        }
+      ],
+      "triggerPaths": [
+        "%USERPROFILE%\\.codex"
+      ],
+      "migratePairs": [
+        {
+          "from": "%USERPROFILE%\\.codex",
+          "toVar": "CODEX_HOME"
+        }
+      ],
+      "notes": "先迁移配置和会话目录，再设置用户环境变量。保留旧副本及原路径的 junction。"
+    },
+    {
+      "id": "uv-legacy-python",
+      "label": "uv 旧 Python 环境残留",
+      "source": "disk-guard",
+      "strategy": "clean",
+      "tier": "apps",
+      "minAgeDays": 7,
+      "paths": [
+        "%APPDATA%\\uv"
+      ],
+      "keep": [],
+      "processes": [
+        "uv",
+        "python"
+      ],
+      "notes": "旧路径中的运行时可重新下载。清理前请核对 UV_PYTHON_INSTALL_DIR 已指向新数据盘。"
+    },
+    {
+      "id": "jianying-log",
+      "label": "剪映日志与缓存",
+      "source": "disk-guard",
+      "strategy": "clean",
+      "tier": "safe",
+      "minAgeDays": 0,
+      "paths": [
+        "%LOCALAPPDATA%\\JianyingPro\\User Data\\Log",
+        "%LOCALAPPDATA%\\JianyingPro\\User Data\\Cache",
+        "%LOCALAPPDATA%\\JianyingPro\\User Data\\TTNet"
+      ],
+      "keep": [],
+      "processes": [
+        "JianyingPro.exe"
+      ],
+      "notes": "日志、缓存和网络缓存可由剪映重建。"
+    },
+    {
+      "id": "winget-cache",
+      "label": "WinGet 安装包缓存",
+      "source": "disk-guard",
+      "strategy": "clean",
+      "tier": "safe",
+      "minAgeDays": 3,
+      "paths": [
+        "%LOCALAPPDATA%\\Microsoft\\WinGet\\Cache"
+      ],
+      "keep": [],
+      "processes": [],
+      "notes": "Packages 子目录=便携包安装位置，不在本条内（report 单列）"
+    },
+    {
+      "id": "winget-packages",
+      "label": "WinGet 便携包",
+      "source": "disk-guard",
+      "strategy": "report",
+      "tier": "review",
+      "paths": [
+        "%LOCALAPPDATA%\\Microsoft\\WinGet\\Packages"
+      ],
+      "notes": "已安装的便携工具本体，删了=软件消失，只报告"
+    },
+    {
+      "id": "workbuddy-binaries",
+      "label": "WorkBuddy 运行时装",
+      "source": "disk-guard",
+      "strategy": "clean",
+      "tier": "apps",
+      "minAgeDays": 7,
+      "paths": [
+        "%USERPROFILE%\\.workbuddy\\binaries"
+      ],
+      "keep": [],
+      "processes": [
+        "workbuddy"
+      ],
+      "notes": "运行时可重新下载。父目录已是 junction 时跳过。"
+    },
+    {
+      "id": "cherry-cache",
+      "label": "CherryStudio 缓存",
+      "source": "disk-guard",
+      "strategy": "clean",
+      "tier": "safe",
+      "minAgeDays": 3,
+      "paths": [
+        "%APPDATA%\\CherryStudio\\Cache",
+        "%APPDATA%\\CherryStudio\\Cache_Data",
+        "%APPDATA%\\CherryStudio\\GPUCache",
+        "%APPDATA%\\CherryStudio\\Code Cache"
+      ],
+      "keep": [
+        "Databases",
+        "IndexedDB"
+      ],
+      "processes": [
+        "Cherry Studio.exe"
+      ],
+      "notes": "保护 Databases 和 IndexedDB。目录及祖先为 junction 时跳过。"
+    },
+    {
+      "id": "cherry-data",
+      "label": "CherryStudio 数据",
+      "source": "disk-guard",
+      "strategy": "report",
+      "tier": "review",
+      "paths": [
+        "%APPDATA%\\CherryStudio"
+      ],
+      "notes": "包含会话和知识库，仅报告。"
+    },
+    {
+      "id": "jianying-native",
+      "label": "剪映草稿与资源",
+      "source": "hjz:jianying(改native)",
+      "strategy": "native",
+      "tier": "review",
+      "paths": [
+        "%LOCALAPPDATA%\\JianyingPro\\User Data"
+      ],
+      "guide": "在剪映的全局设置中查看草稿、缓存位置。"
+    },
+    {
+      "id": "tencent-native",
+      "label": "微信/QQ 数据",
+      "source": "disk-guard",
+      "strategy": "native",
+      "tier": "review",
+      "paths": [
+        "%APPDATA%\\Tencent",
+        "%USERPROFILE%\\Documents\\WeChat Files",
+        "%USERPROFILE%\\Documents\\xwechat_files"
+      ],
+      "guide": "微信 → 设置 → 文件管理 → 更改聊天文件存储位置到非 C 数据盘。QQ 同理。严禁 junction（客户端完整性校验）"
+    },
+    {
+      "id": "wps-native",
+      "label": "WPS/Kingsoft 数据",
+      "source": "hjz:wps",
+      "strategy": "native",
+      "tier": "review",
+      "paths": [
+        "%APPDATA%\\Kingsoft",
+        "%LOCALAPPDATA%\\kingsoft"
+      ],
+      "guide": "WPS 设置 → 备份与同步 → 云同步目录改非 C 数据盘；本地备份目录在设置内改"
+    },
+    {
+      "id": "saved-games",
+      "label": "Saved Games",
+      "source": "disk-guard",
+      "strategy": "native",
+      "tier": "review",
+      "paths": [
+        "%USERPROFILE%\\Saved Games"
+      ],
+      "guide": "资源管理器 → Saved Games 右键属性 → 位置 → 移动到数据盘（如 D:\\Saved Games，Known Folder 原生机制，非 junction）"
+    },
+    {
+      "id": "env-npm",
+      "label": "npm 缓存",
+      "source": "hjz:npm",
+      "strategy": "env",
+      "tier": "safe",
+      "envVars": [
+        {
+          "name": "NPM_CONFIG_CACHE",
+          "value": "{DATA_ROOT}\\cache\\npm"
+        }
+      ],
+      "triggerPaths": [
+        "%LOCALAPPDATA%\\npm-cache"
+      ],
+      "notes": "存量由 clean 处理，增量由本条截断"
+    },
+    {
+      "id": "env-pip",
+      "label": "pip 缓存",
+      "source": "hjz:pip",
+      "strategy": "env",
+      "tier": "safe",
+      "envVars": [
+        {
+          "name": "PIP_CACHE_DIR",
+          "value": "{DATA_ROOT}\\cache\\pip"
+        }
+      ],
+      "triggerPaths": [
+        "%LOCALAPPDATA%\\pip\\Cache"
+      ]
+    },
+    {
+      "id": "env-uv",
+      "label": "uv 缓存+Python+工具",
+      "source": "hjz缺+review补",
+      "strategy": "env",
+      "tier": "safe",
+      "envVars": [
+        {
+          "name": "UV_CACHE_DIR",
+          "value": "{DATA_ROOT}\\cache\\uv-cache"
+        },
+        {
+          "name": "UV_PYTHON_INSTALL_DIR",
+          "value": "{DATA_ROOT}\\cache\\uv-python"
+        },
+        {
+          "name": "UV_TOOL_DIR",
+          "value": "{DATA_ROOT}\\cache\\uv-tools"
+        }
+      ],
+      "triggerPaths": [
+        "%APPDATA%\\uv",
+        "%LOCALAPPDATA%\\uv"
+      ],
+      "notes": "Roaming\\uv\\python 旧残留由 uv-legacy-python 清理"
+    },
+    {
+      "id": "env-pnpm",
+      "label": "pnpm store",
+      "source": "hjz:pnpm(修:store才是大头)",
+      "strategy": "env",
+      "tier": "safe",
+      "envVars": [
+        {
+          "name": "PNPM_STORE_PATH",
+          "value": "{DATA_ROOT}\\cache\\pnpm-store"
+        }
+      ],
+      "triggerPaths": [
+        "%LOCALAPPDATA%\\pnpm-store",
+        "%LOCALAPPDATA%\\pnpm\\store"
+      ],
+      "verify": "pnpm store path",
+      "notes": "store 与数据盘项目同盘 → 硬链接零拷贝。变量名以 verify 命令实测为准，若被忽略改用 pnpm config set store-dir"
+    },
+    {
+      "id": "env-hf",
+      "label": "HuggingFace 缓存",
+      "source": "hjz:huggingface",
+      "strategy": "env",
+      "tier": "apps",
+      "envVars": [
+        {
+          "name": "HF_HOME",
+          "value": "{DATA_ROOT}\\cache\\huggingface"
+        }
+      ],
+      "triggerPaths": [
+        "%USERPROFILE%\\.cache\\huggingface"
+      ]
+    },
+    {
+      "id": "env-ollama",
+      "label": "Ollama 模型",
+      "source": "hjz:ollama",
+      "strategy": "env",
+      "tier": "apps",
+      "envVars": [
+        {
+          "name": "OLLAMA_MODELS",
+          "value": "{DATA_ROOT}\\cache\\ollama"
+        }
+      ],
+      "triggerPaths": [
+        "%USERPROFILE%\\.ollama\\models"
+      ]
+    },
+    {
+      "id": "env-nuget",
+      "label": "NuGet 包",
+      "source": "hjz:dotnet",
+      "strategy": "env",
+      "tier": "safe",
+      "envVars": [
+        {
+          "name": "NUGET_PACKAGES",
+          "value": "{DATA_ROOT}\\cache\\nuget"
+        }
+      ],
+      "triggerPaths": [
+        "%USERPROFILE%\\.nuget\\packages"
+      ]
+    },
+    {
+      "id": "browser-automation",
+      "label": "Headless 浏览器",
+      "source": "cguard",
+      "strategy": "clean",
+      "tier": "apps",
+      "minAgeDays": 0,
+      "paths": [
+        "%USERPROFILE%\\.cache\\puppeteer",
+        "%LOCALAPPDATA%\\ms-playwright"
+      ],
+      "processes": [
+        "chrome",
+        "node"
+      ],
+      "notes": "浏览器由 Puppeteer 或 Playwright 管理，可按需重新下载。"
+    },
+    {
+      "id": "codex-runtimes",
+      "label": "Codex 运行时装",
+      "source": "hjz:codex+cguard",
+      "strategy": "clean",
+      "tier": "apps",
+      "minAgeDays": 7,
+      "paths": [
+        "%USERPROFILE%\\.cache\\codex-runtimes"
+      ],
+      "processes": [
+        "codex"
+      ],
+      "notes": "cguard 已有；重下即可"
+    },
+    {
+      "id": "docker-wsl",
+      "label": "Docker/WSL 磁盘",
+      "source": "hjz:docker+wsl",
+      "strategy": "native",
+      "tier": "review",
+      "paths": [
+        "%LOCALAPPDATA%\\Docker\\wsl"
+      ],
+      "guide": "官方命令无损迁移: wsl --manage <Distro> --move <数据盘>:\\WSL\\<Distro>；Docker Desktop 设置内改磁盘镜像位置。禁 junction VHDX"
+    },
+    {
+      "id": "selftest",
+      "label": "引擎演练夹具（数据盘自测，永不碰C）",
+      "source": "skill",
+      "strategy": "junction",
+      "tier": "safe",
+      "paths": [
+        "{DATA_ROOT}\\selftest\\sample"
+      ],
+      "processes": [],
+      "notes": "自测使用目标盘的夹具目录和本机日志。请在独立测试环境运行。"
+    }
+  ]
+}
