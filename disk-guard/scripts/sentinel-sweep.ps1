@@ -1,8 +1,9 @@
-# sentinel-sweep.ps1 - zero-UAC logon sentinel for .old close-out ONLY.
+# sentinel-sweep.ps1 - zero-UAC sentinel (logon vbs + 4h user task) for .old close-out ONLY.
 # NEVER initiates any move! Only checks awaiting_confirm .old dirs past TTL:
 #   journal age >= oldTtlDays AND junction healthy AND .old untouched (deep scan)
 #   -> runs verify.ps1 -Confirm <id> to free C: space.
-# Self-deletes from user Startup folder once no awaiting_confirm .old remains.
+# TTL is elapsed wall-clock time since the move (independent of reboots/logons).
+# Retires itself (Startup vbs + scheduled task removed) once no awaiting_confirm .old remains.
 . "$PSScriptRoot\common.ps1"
 $log = Get-GdLogPath
 function Log($m) { $l = "$(Get-Date -Format 'MM-dd HH:mm:ss') [sentinel] $m"; Add-Content -LiteralPath $log -Value $l -Encoding UTF8; Write-Host $l }
@@ -45,7 +46,7 @@ try {
     if ($stillAwait.Count -eq 0) {
         $removed = Uninstall-GdConfirmSentinel
         if ($removed -or $processed -gt 0) {
-            Log "all .old backups closed out - sentinel retired (startup launcher removed)"
+            Log "all .old backups closed out - sentinel retired (startup launcher + 4h task removed)"
         }
     } elseif ($processed -gt 0) {
         Log "sweep done; $($stillAwait.Count) awaiting-confirm .old remaining"

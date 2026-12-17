@@ -6,7 +6,7 @@
 #   1. Run sentinel-sweep.ps1 to auto-confirm any healthy .old backups past TTL.
 #   2. Check pending data entries for leftovers (.migrating-* or non-empty dest) with interactive resolution.
 #   3. Wait (-Wait) for blocking apps to exit (auto-recording their .exe path for restart), then run move.ps1.
-#   4. Restart closed app automatically + arm zero-UAC user Startup sentinel for 7d .old auto-confirm.
+#   4. Restart closed app automatically + arm zero-UAC sentinel (Startup vbs + 4h task) for TTL .old auto-confirm.
 param(
     [string[]]$Ids = @('zcode-root','zcode-desktop','gemini-data','workbuddy-root'),
     [switch]$Wait,

@@ -18,7 +18,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\clean.ps
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\audit.ps1
 ```
 
-根据结果说明目标、预计收益和恢复方式。实际删除、修改环境变量、迁移数据和设置登录清理前，取得相应授权。
+根据结果说明目标、预计收益和恢复方式。实际删除、修改环境变量、迁移数据和注册清理哨兵前，取得相应授权。
 
 ## 选择动作
 
@@ -34,7 +34,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\audit.ps
 
 - 迁移后运行 `verify.ps1 -Deep`，再重启软件，确认能打开原有配置和会话。
 - 需要回退时先退出软件。用 `undo.ps1 -Id <id>` 预览，确认执行时加 `-Apply`。也可用 `scripts\emergency-undo.cmd`。
-- `verify.ps1 -Confirm <id>` 会删除该项的旧副本。批量入口 `scripts\start-move-ai.cmd` 会注册当前用户登录时运行的清理哨兵。它会在旧副本满七天、链接正常且旧副本无新增写入时清理旧副本。用 `install-watchdog.ps1 -Uninstall` 移除哨兵。
+- `verify.ps1 -Confirm <id>` 会删除该项的旧副本。批量入口 `scripts\start-move-ai.cmd` 会注册清理哨兵（登录启动项 + 每 4 小时重复的用户计划任务，错过会补跑）。它在旧副本满 3 天、链接正常且旧副本无新增写入时自动清理并自行注销。用 `install-watchdog.ps1 -Uninstall` 移除哨兵。
 - 遇到非空目的地、`.migrating-*` 残留或 `needs-manual-restore` 时，先读日志并按 [运行与恢复](references/operation.md) 处理。
 
 工具配置位于 `config/tools.json`。上游和许可见 [README](README.md)。

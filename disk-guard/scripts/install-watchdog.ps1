@@ -1,9 +1,9 @@
-# install-watchdog.ps1 - installs or removes the zero-UAC logon .old confirm sentinel.
+# install-watchdog.ps1 - installs or removes the zero-UAC .old confirm sentinel (logon vbs + 4h user task).
 # NOTE: Moves are NEVER auto-triggered at logon (always run scripts\start-move-ai.cmd manually).
-# This sentinel ONLY auto-confirms .old backups past 7d TTL when healthy & untouched, then self-deletes.
+# This sentinel ONLY auto-confirms .old backups past TTL when healthy & untouched, then self-deletes.
 # Usage:
-#   .\install-watchdog.ps1            (no UAC needed; installs user Startup sentinel)
-#   .\install-watchdog.ps1 -Uninstall (removes Startup sentinel + legacy scheduled task if accessible)
+#   .\install-watchdog.ps1            (no UAC needed; installs Startup vbs + 4h user task)
+#   .\install-watchdog.ps1 -Uninstall (removes Startup vbs + 4h task + legacy scheduled task if accessible)
 param(
     [switch]$Uninstall
 )
@@ -11,8 +11,8 @@ param(
 
 if ($Uninstall) {
     $rm = Uninstall-GdConfirmSentinel
-    if ($rm) { "removed startup sentinel: $(Get-GdSentinelStartupPath)" }
-    else     { "startup sentinel was not installed" }
+    if ($rm) { "removed sentinel (startup vbs + 4h task): $(Get-GdSentinelStartupPath)" }
+    else     { "sentinel was not installed" }
     # Best-effort cleanup of legacy v0.2 scheduled task if present
     $q = schtasks /query /tn '\disk-guard-moveai' 2>&1
     if ($LASTEXITCODE -eq 0) {
@@ -24,5 +24,5 @@ if ($Uninstall) {
 
 $p = Install-GdConfirmSentinel
 "zero-UAC .old confirm sentinel installed: $p"
-"  runs hidden at logon -> ONLY cleans .old past TTL when junction healthy & untouched -> self-deletes"
+"  runs hidden at logon + every 4h (user task) -> ONLY cleans .old past TTL when junction healthy & untouched -> self-deletes"
 "  NOTE: to move AI data dirs, double-click: $(Join-Path $PSScriptRoot 'start-move-ai.cmd')"

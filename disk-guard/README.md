@@ -22,7 +22,7 @@ powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\audit.ps
 powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\scripts\setup.ps1 -Show
 ```
 
-先用 [技能说明](SKILL.md) 确定操作范围。`clean -Force` 会实际删除缓存。批量 AI 数据搬迁会安装登录时运行的旧副本清理哨兵。迁移后请先验证应用和历史数据。[运行与恢复](references/operation.md)
+先用 [技能说明](SKILL.md) 确定操作范围。`clean -Force` 会实际删除缓存。批量 AI 数据搬迁会安装旧副本清理哨兵（登录启动项 + 每 4 小时用户计划任务），旧副本满 3 天后自动清理。迁移后请先验证应用和历史数据。[运行与恢复](references/operation.md)
 
 ## 许可与来源
 

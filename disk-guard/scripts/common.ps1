@@ -319,6 +319,35 @@ function Get-GdSentinelStartupPath {
     return (Join-Path $startup 'disk-guard-sentinel.vbs')
 }
 
+function Get-GdSentinelTaskName { return 'disk-guard-sentinel' }
+
+function Register-GdSentinelTask {
+    # user-level scheduled task (no UAC): repeats every 4h + StartWhenAvailable,
+    # so the sweep still fires when the PC stays on for days without a logon event.
+    $sweepPs1 = Join-Path $PSScriptRoot 'sentinel-sweep.ps1'
+    $arg = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $sweepPs1 + '"'
+    try {
+        $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $arg
+        $trg = New-ScheduledTaskTrigger -Once -At ((Get-Date).AddMinutes(2)) -RepetitionInterval (New-TimeSpan -Hours 4)
+        $set = New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+        Register-ScheduledTask -TaskName (Get-GdSentinelTaskName) -Action $act -Trigger $trg -Settings $set -Force | Out-Null
+        return $true
+    } catch {
+        return $false
+    }
+}
+
+function Unregister-GdSentinelTask {
+    try {
+        $t = Get-ScheduledTask -TaskName (Get-GdSentinelTaskName) -ErrorAction SilentlyContinue
+        if ($t) {
+            Unregister-ScheduledTask -TaskName (Get-GdSentinelTaskName) -Confirm:$false -ErrorAction SilentlyContinue
+            return $true
+        }
+    } catch {}
+    return $false
+}
+
 function Install-GdConfirmSentinel {
     $vbsPath = Get-GdSentinelStartupPath
     $sweepPs1 = Join-Path $PSScriptRoot 'sentinel-sweep.ps1'
@@ -329,17 +358,25 @@ function Install-GdConfirmSentinel {
         'Set sh = CreateObject("WScript.Shell")'
         ('sh.Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File """ & "' + $escaped + '" & """", 0, False')
     ) -join "`r`n"
-    Set-Content -LiteralPath $vbsPath -Value $vbs -Encoding ASCII
+    # Unicode (UTF-16LE + BOM): WSH understands it, and unlike ASCII it does NOT
+    # turn non-ASCII chars of the script path into '?' (2026-12-17 bug: Chinese
+    # skill folder became '????' -> sentinel silently failed at every logon).
+    Set-Content -LiteralPath $vbsPath -Value $vbs -Encoding Unicode
+    # also register the periodic user task (every 4h, StartWhenAvailable) so the
+    # sweep fires even when nobody logs in (PC left on for days).
+    [void](Register-GdSentinelTask)
     return $vbsPath
 }
 
 function Uninstall-GdConfirmSentinel {
+    $removed = $false
     $vbsPath = Get-GdSentinelStartupPath
     if (Test-Path -LiteralPath $vbsPath) {
         Remove-Item -LiteralPath $vbsPath -Force -ErrorAction SilentlyContinue
-        return $true
+        $removed = $true
     }
-    return $false
+    if (Unregister-GdSentinelTask) { $removed = $true }
+    return $removed
 }
 
 function Measure-GdDir([string]$path) {
