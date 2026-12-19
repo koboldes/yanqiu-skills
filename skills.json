@@ -7,8 +7,8 @@
   },
   {
     "name": "ad-burst-15s",
-    "zh": "从商品图和卖点设计 15 秒高爆发信息流广告，输出分镜提示词并复盘成片。",
-    "en": "Turn product photos and selling points into 15-second video ad concepts, timed prompts and shot-by-shot reviews.",
-    "environment": "Agent Skills · Python 3.10+"
+    "zh": "设计 15 秒高爆发信息流广告，输出分镜提示词，审片并按需局部建模、跟踪与合成。",
+    "en": "Plan 15-second product ads, write timed prompts, review footage and repair individual shots with 3D tracking and compositing.",
+    "environment": "Agent Skills · Python 3.10+ · Blender (3D) · FFmpeg (video)"
   }
 ]

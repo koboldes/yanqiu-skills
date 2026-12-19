@@ -10,7 +10,7 @@ Agent Skills maintained by Yanqiu (晏秋). Each skill has a directory with a `S
 
 | Skill | Summary | Environment |
 | --- | --- | --- |
-| [ad-burst-15s](ad-burst-15s/) | Turn product photos and selling points into 15-second video ad concepts, timed prompts and shot-by-shot reviews. | Agent Skills · Python 3.10+ |
+| [ad-burst-15s](ad-burst-15s/) | Plan 15-second product ads, write timed prompts, review footage and repair individual shots with 3D tracking and compositing. | Agent Skills · Python 3.10+ · Blender (3D) · FFmpeg (video) |
 | [disk-guard](disk-guard/) | Audit the Windows C: drive, preview cache cleanup, and relocate selected data or caches. | Windows 10/11 · Windows PowerShell 5.1 |
 
 <!-- skills-index:end -->
