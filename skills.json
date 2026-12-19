@@ -4,5 +4,11 @@
     "zh": "审计 Windows C 盘，预览缓存清理，迁移选定的数据或缓存。",
     "en": "Audit the Windows C: drive, preview cache cleanup, and relocate selected data or caches.",
     "environment": "Windows 10/11 · Windows PowerShell 5.1"
+  },
+  {
+    "name": "ad-burst-15s",
+    "zh": "从商品图和卖点设计 15 秒高爆发信息流广告，输出分镜提示词并复盘成片。",
+    "en": "Turn product photos and selling points into 15-second video ad concepts, timed prompts and shot-by-shot reviews.",
+    "environment": "Agent Skills · Python 3.10+"
   }
 ]
