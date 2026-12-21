@@ -8,6 +8,8 @@
 
 只有执行本地修复时才需要助手能读取素材、执行命令并另存结果。三维修复使用带 Cycles 的 Blender，视频拆帧、封装与校验可用 FFmpeg 和 ffprobe。仅写提示词无需安装这些工具。
 
+曲面贴标可选用外部工具 [imprint-glsl](https://github.com/gokayfem/imprint-glsl)。需另外准备轨迹、清除旧字，再按曲率调整贴图。仅写提示词或使用 Blender 无需安装此工具。
+
 ## 安装
 
 将完整的 `ad-burst-15s/` 目录复制到客户端的技能目录，保留 [SKILL.md](SKILL.md)、`references/` 和 `scripts/`。无需安装其他技能。在该目录运行 `python scripts/check_ad_pack.py --self-test` 可自检，无需商品素材。
@@ -30,8 +32,8 @@
 
 > 最后三秒罐身转过来时，品牌字变形了。只修罐身，保留手指遮挡、背景和原声。先给我转动最快那一帧的前后对比。
 
-[修复流程](references/review.md)涵盖贴片、局部建模、跟踪、合成与复验。助手需根据镜头建立或调整工程。[渲染脚本](scripts/render_product.py)从已跟踪的独立 Blender 工程输出透明产品帧，不会自动从视频重建模型。只要求审片时不会写入视频。
+[修复流程](references/review.md)涵盖二维贴片、可选 GLSL 表面贴标、局部建模、跟踪、合成与复验。助手需根据镜头建立或调整工程。[渲染脚本](scripts/render_product.py)从已跟踪的独立 Blender 工程输出透明产品帧，不会自动从视频重建模型。只要求审片时不会写入视频。
 
 ## 许可与来源
 
-晏秋电商广告工作流的独立公开版，采用 MIT 许可。案例为文字复盘，未附第三方媒体或模型。检查脚本只使用 Python 标准库。
+晏秋电商广告工作流的独立公开版，采用 MIT 许可。案例为文字复盘，未附第三方媒体或模型。检查脚本只使用 Python 标准库。未打包 imprint-glsl 的代码和素材，使用该工具前请核对上游许可。

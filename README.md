@@ -10,7 +10,7 @@
 
 | 技能 | 一句话 | 适用环境 |
 | --- | --- | --- |
-| [ad-burst-15s](ad-burst-15s/) | 设计 15 秒高爆发信息流广告，输出分镜提示词，审片并按需局部建模、跟踪与合成。 | Agent Skills · Python 3.10+ · Blender (3D) · FFmpeg (video) |
+| [ad-burst-15s](ad-burst-15s/) | 设计 15 秒高爆发信息流广告，输出分镜提示词并审片。按需使用二维贴片、GLSL 贴标或 Blender 局部修复。 | Agent Skills · Python 3.10+ · Optional: FFmpeg, imprint-glsl or Blender |
 | [disk-guard](disk-guard/) | 审计 Windows C 盘，预览缓存清理，迁移选定的数据或缓存。 | Windows 10/11 · Windows PowerShell 5.1 |
 
 <!-- skills-index:end -->
