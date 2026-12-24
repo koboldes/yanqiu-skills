@@ -11,6 +11,7 @@ Agent Skills maintained by Yanqiu (晏秋). Each skill has a directory with a `S
 | Skill | Summary | Environment |
 | --- | --- | --- |
 | [ad-burst-15s](ad-burst-15s/) | Plan 15-second product ads, write timed prompts and review footage. Repair shots with 2D patches, GLSL labels or Blender. | Agent Skills · Python 3.10+ · Optional: FFmpeg, imprint-glsl or Blender |
+| [agy-mount](agy-mount/) | Mount skill library folders in Antigravity's global or project skills.json with zero copies and no junctions. | Antigravity · Python 3 |
 | [disk-guard](disk-guard/) | Audit the Windows C: drive, preview cache cleanup, and relocate selected data or caches. | Windows 10/11 · Windows PowerShell 5.1 |
 
 <!-- skills-index:end -->

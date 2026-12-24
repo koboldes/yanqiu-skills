@@ -10,5 +10,11 @@
     "zh": "设计 15 秒高爆发信息流广告，输出分镜提示词并审片。按需使用二维贴片、GLSL 贴标或 Blender 局部修复。",
     "en": "Plan 15-second product ads, write timed prompts and review footage. Repair shots with 2D patches, GLSL labels or Blender.",
     "environment": "Agent Skills · Python 3.10+ · Optional: FFmpeg, imprint-glsl or Blender"
+  },
+  {
+    "name": "agy-mount",
+    "zh": "把技能库实体目录挂载到 Antigravity 的全局或项目级 skills.json，零副本、不建 Junction。",
+    "en": "Mount skill library folders in Antigravity's global or project skills.json with zero copies and no junctions.",
+    "environment": "Antigravity · Python 3"
   }
 ]
