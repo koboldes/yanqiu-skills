@@ -3,7 +3,7 @@
 """
 15 秒信息流广告提示词检查（Python 3.10+）
   python scripts/check_ad_pack.py --self-test
-  python scripts/check_ad_pack.py --direct15 <文件或-> --refs N --selling-point "核心卖点" [--no-voice] [--clean]
+  python scripts/check_ad_pack.py --direct15 <文件或-> --refs N --selling-point "核心卖点" [--voice-phrase "已核实的口语表达" | --no-voice] [--clean]
   不传 --selling-point 仅做历史基础检查。- 表示 UTF-8 标准输入。
 """
 import argparse
@@ -134,7 +134,7 @@ def audit_text(text: str, ref_count: int | None = None) -> tuple[list[str], list
     return errors, warns
 
 
-def check_pitch(text: str, point: str, no_voice=False, clean=False) -> list[str]:
+def check_pitch(text: str, point: str, no_voice=False, clean=False, voice_phrase=None) -> list[str]:
     """Match a supplied product phrase inside timed cues, excluding end notes."""
     def compact(value):
         return re.sub(r'[\s，。！？、,.!?“”「」"：:]+', '', value).casefold()
@@ -142,6 +142,9 @@ def check_pitch(text: str, point: str, no_voice=False, clean=False) -> list[str]
     key = compact(point)
     if not key:
         return ["请提供资料中可核实的卖点短语"]
+    spoken = compact(voice_phrase) if voice_phrase is not None else key
+    if not spoken or (no_voice and voice_phrase is not None):
+        return ["请提供非空口播短语，且不要同时关闭口播"]
     voice, titles, bodies = [], [], []
     cue = re.compile(r'(口播|旁白|画外音|男声|女声|动态大字|动字|屏字)(?:短促说|重读|说|喊出|响起|快速有力地说|加重语气)?\s*[：:]?\s*[“「"]([^”」"\n]+)[”」"]')
     shots = list(SHOT.finditer(text))
@@ -160,12 +163,12 @@ def check_pitch(text: str, point: str, no_voice=False, clean=False) -> list[str]
                 voice.append(compact(phrase))
 
     errors = []
-    for label, phrases, disabled in (("口播", voice, no_voice), ("动态大字", titles, clean)):
+    for label, phrases, disabled, expected in (("口播", voice, no_voice, spoken), ("动态大字", titles, clean, key)):
         if disabled:
             if phrases:
                 errors.append(f"已关闭{label}，时间轴仍含{label}文案")
-        elif not any(key in phrase for phrase in phrases):
-            errors.append(f"时间轴缺含卖点“{point}”的{label}，请按 {label}“原文” 标注")
+        elif not any(expected in phrase for phrase in phrases):
+            errors.append(f"时间轴缺含卖点“{expected}”的{label}，请按 {label}“原文” 标注")
     if no_voice and clean and not any(key in compact(body) for body in bodies):
         errors.append("无口播净版也要在时间轴写清卖点画面")
     return errors
@@ -206,6 +209,14 @@ def self_test() -> int:
     assert len(check_pitch(pitched, "双层中底", True, True)) == 2
     assert not check_pitch('[0s-3s] 双层中底压缩。', "双层中底", True, True)
     assert check_pitch('[0s-3s] 空镜。', "双层中底", True, True)
+    natural = '[0s-3s] 画外音“上下两层中底！”动态大字“双层中底”'
+    assert check_pitch(natural, "双层中底")
+    assert not check_pitch(natural, "双层中底", voice_phrase="上下两层中底")
+    assert check_pitch(natural, "碳板", voice_phrase="上下两层中底")
+    assert check_pitch(natural, "双层中底", voice_phrase="碳板")
+    assert check_pitch(natural, "双层中底", voice_phrase=" ")
+    assert check_pitch(natural, "双层中底", no_voice=True, voice_phrase="上下两层中底")
+    assert check_pitch('[0s-3s] 动态大字“双层中底”', "双层中底", voice_phrase="上下两层中底")
     print("Direct15 selling point tests PASS")
     print("Continuity tests PASS")
     return 0
@@ -221,11 +232,15 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--direct15", action="store_true", help="按 15 秒广告检查（默认）")
     parser.add_argument("--selling-point")
-    parser.add_argument("--no-voice", action="store_true")
+    speech = parser.add_mutually_exclusive_group()
+    speech.add_argument("--voice-phrase", help="已核实的口播卖点原文，动字仍按 --selling-point 检查")
+    speech.add_argument("--no-voice", action="store_true")
     parser.add_argument("--clean", action="store_true")
     parser.add_argument("--refs", type=int)
     parser.add_argument("file", type=Path)
     args = parser.parse_args()
+    if args.voice_phrase is not None and args.selling_point is None:
+        parser.error("--voice-phrase 需要 --selling-point")
     if (args.no_voice or args.clean) and args.selling_point is None:
         parser.error("净版和无口播检查需要 --selling-point")
     target = args.file
@@ -235,9 +250,11 @@ def main() -> int:
     txt = sys.stdin.buffer.read().decode("utf-8-sig") if target == Path("-") else target.read_text(encoding="utf-8", errors="replace")
     errors, warns = audit_text(txt, args.refs)
     if args.selling_point is not None:
-        errors.extend(check_pitch(txt, args.selling_point, args.no_voice, args.clean))
+        errors.extend(check_pitch(txt, args.selling_point, args.no_voice, args.clean, args.voice_phrase))
     else:
         print("仅基础检查，正式稿请加 --selling-point 核对逐镜口播与动字")
+    if args.voice_phrase is not None:
+        warns.append("口播与动字分别核对字面，请确认二者表达同一卖点且无夸大")
     if errors:
         print(f"FAIL [{target.name}] — {len(errors)} 项红线阻断, {len(warns)} 项提醒:")
         for x in errors:
@@ -245,7 +262,7 @@ def main() -> int:
         for x in warns:
             print(f"  [提醒] {x}")
         return 1
-    print(f"PASS [{target.name}] — 0 错误, {len(warns)} 项提醒")
+    print(f"PASS [{target.name}] — 0 错误, {len(warns)} 项提醒（仅文本规则，未验证画面、动作或创意）")
     for x in warns:
         print(f"  [提醒] {x}")
     return 0

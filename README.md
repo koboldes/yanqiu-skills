@@ -10,7 +10,7 @@
 
 | 技能 | 一句话 | 适用环境 |
 | --- | --- | --- |
-| [ad-burst-15s](ad-burst-15s/) | 设计 15 秒高爆发信息流广告，输出分镜提示词并审片。按需使用二维贴片、GLSL 贴标或 Blender 局部修复。 | Agent Skills · Python 3.10+ · Optional: FFmpeg, imprint-glsl or Blender |
+| [ad-burst-15s](ad-burst-15s/) | 创作 15 秒高爆发商品广告，编排镜头、口播和卖点大字，逐镜审片。支持二维贴片、GLSL 贴标与 Blender 局部修复。 | Agent Skills · Python 3.10+ · Optional: FFmpeg, imprint-glsl or Blender |
 | [agy-mount](agy-mount/) | 把技能库实体目录挂载到 Antigravity 的全局或项目级 skills.json，零副本、不建 Junction。 | Antigravity · Python 3 |
 | [disk-guard](disk-guard/) | 审计 Windows C 盘，预览缓存清理，迁移选定的数据或缓存。 | Windows 10/11 · Windows PowerShell 5.1 |
 

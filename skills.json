@@ -7,8 +7,8 @@
   },
   {
     "name": "ad-burst-15s",
-    "zh": "设计 15 秒高爆发信息流广告，输出分镜提示词并审片。按需使用二维贴片、GLSL 贴标或 Blender 局部修复。",
-    "en": "Plan 15-second product ads, write timed prompts and review footage. Repair shots with 2D patches, GLSL labels or Blender.",
+    "zh": "创作 15 秒高爆发商品广告，编排镜头、口播和卖点大字，逐镜审片。支持二维贴片、GLSL 贴标与 Blender 局部修复。",
+    "en": "Script 15-second product ads with timed shots, voiceover and on-screen selling points. Review footage and fix details with 2D patches, GLSL or Blender.",
     "environment": "Agent Skills · Python 3.10+ · Optional: FFmpeg, imprint-glsl or Blender"
   },
   {
